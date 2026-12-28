@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111315">
 <title>Little Microwave</title>
-<link rel="stylesheet" href="./styles.css?v=4">
+<link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body>
 <main class="app">
@@ -35,8 +35,8 @@
         <button type="button" data-preset="60">Inverter Cook</button>
       </div>
       <div class="quick">
-        <button type="button" data-add="-10" class="minus"><strong>−</strong><small>10 SEC</small></button>
-        <button type="button" data-add="10"><strong>+</strong><small>10 SEC</small></button>
+        <button type="button" data-add="-10" class="minus" aria-label="Subtract 10 seconds"><strong>−</strong></button>
+        <button type="button" data-add="10" aria-label="Add 10 seconds"><strong>+</strong></button>
       </div>
       <div class="actions">
         <button type="button" id="stop" class="stop"><span class="symbol">■</span><span>STOP<small>Cancel / Clear</small></span></button>
@@ -46,6 +46,6 @@
     </div>
   </section>
 </main>
-<script type="module" src="./app.js?v=4"></script>
+<script type="module" src="./app.js?v=5"></script>
 </body>
 </html>

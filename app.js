@@ -1,4 +1,4 @@
-import { initialState, adjust, toggleDoor, startPause, stop, tick, formatTime } from './model.js';
+import { initialState, adjust, toggleDoor, startPause, stop, tick, formatTime } from './model.js?v=5';
 const app = document.querySelector('.appliance');
 const el = id => document.getElementById(id);
 let state = initialState();
@@ -75,18 +75,18 @@ function render() {
   app.classList.toggle('is-running', state.running);
   app.classList.toggle('is-done', state.done);
   renderDigits();
-  el('status').textContent=state.doorOpen?'DOOR OPEN':state.running?'COOKING':state.done?'DONE':state.seconds?'READY':'READY';
-  el('start-label').textContent=state.running?'PAUSE':'START';
-  el('start-symbol').textContent=state.running?'Ⅱ':'▶';
+  el('status').textContent=state.doorOpen?'DOOR OPEN':state.running?'COOKING':state.done?'DONE':state.paused?'PAUSED':'READY';
+  el('start-label').textContent='START';
+  el('start-symbol').textContent='▶';
   el('start').disabled=state.doorOpen;
-  el('start-sub').textContent=state.running?'Pause cooking':'Select / +30s';
+  el('start-sub').textContent='Select / +30s';
   el('door-label').textContent=state.doorOpen?'CLOSE DOOR':'OPEN DOOR';
   el('door-caption').textContent=state.doorOpen?'PUSH TO CLOSE':'PUSH TO OPEN';
   el('door').setAttribute('aria-expanded',String(state.doorOpen));
   el('door').setAttribute('aria-label',state.doorOpen?'Close microwave door':'Open microwave door');
   el('door-release').setAttribute('aria-label',state.doorOpen?'Close microwave door':'Open microwave door');
   el('progress').firstElementChild.style.width=(state.total?Math.min(100,((state.total-state.seconds)/state.total)*100):0)+'%';
-  document.querySelectorAll('[data-add],[data-preset]').forEach(button=>button.setAttribute('aria-disabled', String(state.running)));
+  document.querySelectorAll('[data-preset]').forEach(button=>button.setAttribute('aria-disabled', String(state.running)));
   updateMotor();
 }
 function syncTimer() {
@@ -108,7 +108,7 @@ el('door').addEventListener('click',doorToggle);
 el('door-release').addEventListener('click',doorToggle);
 document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{beep();state=adjust(state,Number(button.dataset.add));render();}));
 document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>{beep();if(!state.running){state=adjust(stop(state), Number(button.dataset.preset));render();}}));
-el('start').addEventListener('click',()=>{beep();if(!state.running&&state.seconds===0&&!state.doorOpen){state=adjust(state,30);}state=startPause(state);syncTimer();render();});
-el('stop').addEventListener('click',()=>{beep();state=stop(state);syncTimer();render();});
+el('start').addEventListener('click',()=>{beep();if(state.running){state=adjust(state,30);render();return;}if(state.seconds===0&&!state.doorOpen){state=adjust(state,30);}state=startPause(state);syncTimer();render();});
+el('stop').addEventListener('click',()=>{beep();state=state.running?startPause(state):stop(state);syncTimer();render();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.running){state=startPause(state);syncTimer();render();}});
 render();

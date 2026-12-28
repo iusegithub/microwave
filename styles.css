@@ -63,3 +63,4 @@
   .controls{grid-column:2;grid-row:3}
   .display-panel{grid-column:2;grid-row:2}
 }
+.quick button strong{font-size:2rem;line-height:1}
