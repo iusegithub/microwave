@@ -11,7 +11,7 @@
 <main class="app">
   <header class="title"><div><span class="eyebrow">PLAY KITCHEN</span><h1>Microwave</h1></div><button id="sound" class="sound" type="button" aria-label="Mute sound" aria-pressed="false"><span id="sound-icon" aria-hidden="true">◖))</span><span id="sound-label">Sound on</span></button></header>
   <section class="appliance" aria-label="Pretend microwave">
-    <div class="top-strip"><span>MICROWAVE</span><span class="model">DIGITAL • 700</span></div>
+    <div class="top-strip"><span>MICROWAVE</span><span class="model">DIGITAL INVERTER</span></div>
     <div class="cavity-frame">
       <button type="button" id="door" class="door" aria-label="Open microwave door" aria-expanded="false">
         <span class="window"><span class="interior"><span class="lamp"></span><span class="rear-wall"></span><span class="tray"><span class="turntable"><span class="bowl"><span class="food"><i></i><i></i><i></i><i></i><i></i></span></span></span></span></span><span class="mesh"></span><span class="glass-glint"></span></span>
@@ -28,15 +28,19 @@
       <div class="display-side"><span>TIME</span><span id="progress" class="progress"><i></i></span></div>
     </div>
     <div class="controls" aria-label="Microwave controls">
+      <div class="mode-grid">
+        <button type="button" data-preset="30">Power</button>
+        <button type="button" data-preset="45">Inverter Defrost</button>
+        <button type="button" data-preset="20">Proof / Warm</button>
+        <button type="button" data-preset="60">Inverter Cook</button>
+      </div>
       <div class="quick">
-        <button type="button" data-add="10"><strong>+10</strong><small>SEC</small></button>
-        <button type="button" data-add="30"><strong>+30</strong><small>SEC</small></button>
-        <button type="button" data-add="60"><strong>+1</strong><small>MIN</small></button>
-        <button type="button" data-add="-10" class="minus"><strong>−10</strong><small>SEC</small></button>
+        <button type="button" data-add="-10" class="minus"><strong>−</strong><small>10 SEC</small></button>
+        <button type="button" data-add="10"><strong>+</strong><small>10 SEC</small></button>
       </div>
       <div class="actions">
-        <button type="button" id="stop" class="stop"><span class="symbol">■</span><span>STOP / CLEAR</span></button>
-        <button type="button" id="start" class="start"><span class="symbol" id="start-symbol">▶</span><span id="start-label">START</span></button>
+        <button type="button" id="stop" class="stop"><span class="symbol">■</span><span>STOP<small>Cancel / Clear</small></span></button>
+        <button type="button" id="start" class="start"><span class="symbol" id="start-symbol">▶</span><span><span id="start-label">START</span><small id="start-sub">Select / +30s</small></span></button>
       </div>
       <button id="door-release" class="release" type="button"><span class="release-icon">▭</span><span id="door-label">OPEN DOOR</span></button>
     </div>
