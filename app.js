@@ -2,7 +2,7 @@ import { initialState, adjust, toggleDoor, startPause, stop, tick, formatTime } 
 const app = document.querySelector('.appliance');
 const el = id => document.getElementById(id);
 let state = initialState();
-let muted = false;
+const muted = new URLSearchParams(location.search).get('mute') === '1';
 let audio = null;
 let interval = null;
 let motor = null;
@@ -24,18 +24,32 @@ function unlockAudio() {
 function stopMotor(){
   if(!motor||!audio)return;
   const active=motor; motor=null; const now=audio.currentTime;
-  active.gain.gain.cancelScheduledValues(now); active.gain.gain.setTargetAtTime(.0001,now,.025);
-  active.osc.stop(now+.15);
+  active.gain.gain.cancelScheduledValues(now);
+  active.gain.gain.setTargetAtTime(.0001,now,.025);
+  for (const source of active.sources) source.stop(now+.15);
 }
 function updateMotor(){
   if(!state.running||muted){stopMotor();return;}
   unlockAudio(); if(!audio||motor)return;
-  const osc=audio.createOscillator(), gain=audio.createGain();
-  osc.type='sine'; osc.frequency.value=105;
-  gain.gain.setValueAtTime(0,audio.currentTime);
-  gain.gain.linearRampToValueAtTime(.011,audio.currentTime+.18);
-  osc.connect(gain); gain.connect(audio.destination); osc.start();
-  motor={osc,gain};
+  const now=audio.currentTime, gain=audio.createGain(), sources=[];
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(.13,now+.23);
+  gain.connect(audio.destination);
+  // Original low, harmonically rich electrical hum. Higher harmonics help
+  // small phone speakers reproduce the sound without a loud bass tone.
+  for (const [freq,level,kind] of [[100,.33,'triangle'],[200,.19,'sine'],[300,.10,'sine'],[400,.04,'sine']]) {
+    const osc=audio.createOscillator(), mix=audio.createGain();
+    osc.type=kind; osc.frequency.value=freq; mix.gain.value=level;
+    osc.connect(mix); mix.connect(gain); osc.start(now); sources.push(osc);
+  }
+  // Soft, filtered fan air blends beneath the motor's steady buzz.
+  const buffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  const fan=audio.createBufferSource(), filter=audio.createBiquadFilter(), fanLevel=audio.createGain();
+  fan.buffer=buffer; fan.loop=true; filter.type='lowpass'; filter.frequency.value=1050; filter.Q.value=.45; fanLevel.gain.value=.20;
+  fan.connect(filter); filter.connect(fanLevel); fanLevel.connect(gain); fan.start(now); sources.push(fan);
+  motor={sources,gain};
 }
 function beep() { if(muted) return; unlockAudio(); if(audio) tone(820,audio.currentTime,.075,.028); }
 function ding() { if(muted || !audio) return; const now=audio.currentTime; tone(1050,now,.35,.045); tone(1575,now+.04,.27,.018); tone(1050,now+.43,.33,.035); }
@@ -96,6 +110,5 @@ document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener(
 document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>{beep();if(!state.running){state=adjust(stop(state), Number(button.dataset.preset));render();}}));
 el('start').addEventListener('click',()=>{beep();if(!state.running&&state.seconds===0&&!state.doorOpen){state=adjust(state,30);}state=startPause(state);syncTimer();render();});
 el('stop').addEventListener('click',()=>{beep();state=stop(state);syncTimer();render();});
-el('sound').addEventListener('click',()=>{muted=!muted; el('sound-label').textContent=muted?'Sound off':'Sound on';el('sound-icon').textContent=muted?'◖×':'◖))';el('sound').setAttribute('aria-pressed',String(muted));el('sound').setAttribute('aria-label',muted?'Unmute sound':'Mute sound');if(!muted)beep();updateMotor();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.running){state=startPause(state);syncTimer();render();}});
 render();
