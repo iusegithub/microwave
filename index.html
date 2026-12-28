@@ -13,16 +13,17 @@
   <section class="appliance" aria-label="Pretend microwave">
     <div class="top-strip"><span>MICROWAVE</span><span class="model">DIGITAL INVERTER</span></div>
     <div class="cavity-frame">
+      <div class="interior" aria-hidden="true"><span class="lamp"></span><span class="rear-wall"></span><span class="tray"><span class="turntable"><span class="bowl"><span class="food"><i></i><i></i><i></i><i></i><i></i></span></span></span></span></div>
       <button type="button" id="door" class="door" aria-label="Open microwave door" aria-expanded="false">
-        <span class="window"><span class="interior"><span class="lamp"></span><span class="rear-wall"></span><span class="tray"><span class="turntable"><span class="bowl"><span class="food"><i></i><i></i><i></i><i></i><i></i></span></span></span></span></span><span class="mesh"></span><span class="glass-glint"></span></span>
+        <span class="window"><span class="mesh"></span><span class="glass-glint"></span></span>
         <span class="handle"><span></span></span>
-        <span class="door-caption">PUSH TO OPEN</span>
+        <span class="door-caption" id="door-caption">PUSH TO OPEN</span>
       </button>
       <div class="door-open-guide" aria-hidden="true">DOOR OPEN</div>
     </div>
     <div class="display-panel">
       <div class="display" role="status" aria-live="polite" aria-atomic="true">
-        <div id="digits" class="digits">0:00</div>
+        <div id="digits" class="digits" aria-label="0 minutes 0 seconds">0:00</div>
         <div class="indicators"><span id="status-dot"></span><span id="status">READY</span></div>
       </div>
       <div class="display-side"><span>TIME</span><span id="progress" class="progress"><i></i></span></div>

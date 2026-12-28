@@ -39,17 +39,35 @@ function updateMotor(){
 }
 function beep() { if(muted) return; unlockAudio(); if(audio) tone(820,audio.currentTime,.075,.028); }
 function ding() { if(muted || !audio) return; const now=audio.currentTime; tone(1050,now,.35,.045); tone(1575,now+.04,.27,.018); tone(1050,now+.43,.33,.035); }
+const segmentPatterns = ['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+function renderDigits(){
+  const label=formatTime(state.seconds), target=el('digits');
+  target.setAttribute('aria-label',label);
+  if(target.dataset.value===label)return;
+  target.dataset.value=label; target.replaceChildren();
+  for (const char of label){
+    const digit=document.createElement('span');
+    digit.setAttribute('aria-hidden','true');
+    if(char===':'){digit.className='seven-colon';digit.innerHTML='<i></i><i></i>';}
+    else{
+      digit.className='seven-digit';
+      for(const segment of 'abcdefg'){const bar=document.createElement('i');bar.className='segment '+segment+(segmentPatterns[Number(char)].includes(segment)?' lit':'');digit.append(bar);}
+    }
+    target.append(digit);
+  }
+}
 function render() {
   app.classList.toggle('is-open', state.doorOpen);
   app.classList.toggle('is-running', state.running);
   app.classList.toggle('is-done', state.done);
-  el('digits').textContent=formatTime(state.seconds);
+  renderDigits();
   el('status').textContent=state.doorOpen?'DOOR OPEN':state.running?'COOKING':state.done?'DONE':state.seconds?'READY':'READY';
   el('start-label').textContent=state.running?'PAUSE':'START';
   el('start-symbol').textContent=state.running?'Ⅱ':'▶';
   el('start').disabled=state.doorOpen;
   el('start-sub').textContent=state.running?'Pause cooking':'Select / +30s';
   el('door-label').textContent=state.doorOpen?'CLOSE DOOR':'OPEN DOOR';
+  el('door-caption').textContent=state.doorOpen?'PUSH TO CLOSE':'PUSH TO OPEN';
   el('door').setAttribute('aria-expanded',String(state.doorOpen));
   el('door').setAttribute('aria-label',state.doorOpen?'Close microwave door':'Open microwave door');
   el('door-release').setAttribute('aria-label',state.doorOpen?'Close microwave door':'Open microwave door');
