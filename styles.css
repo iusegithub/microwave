@@ -32,3 +32,8 @@
 .seven-digit .b{right:0;top:3px}.seven-digit .c{right:0;bottom:3px}.seven-digit .e{left:0;bottom:3px}.seven-digit .f{left:0;top:3px}
 .seven-colon{display:flex;flex-direction:column;justify-content:space-evenly;width:7px;height:40px}.seven-colon i{width:5px;height:5px;border-radius:1px;background:#b8c8ff;box-shadow:0 0 7px #8ca4ff}
 @media(max-height:730px){.digits{min-height:36px}.seven-digit{transform:scale(.84);transform-origin:center;margin:0 -2px}.seven-colon{height:36px}}
+/* Keep the fixed cavity above the frame, under the hinged glass. */
+.cavity-frame>.interior{z-index:0}
+.door{z-index:1}
+.door::before{border-top-color:#11161c;border-bottom-color:#11161c}
+@media(min-height:800px) and (max-height:870px){.app{gap:9px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}.cavity-frame{min-height:230px}.door{min-height:218px}.window{height:197px}.controls{gap:6px}.quick button{min-height:54px}.actions button{min-height:60px}.release{min-height:48px}}
