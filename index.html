@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111315">
+<title>Little Microwave</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<main class="app">
+  <header class="title"><div><span class="eyebrow">PLAY KITCHEN</span><h1>Microwave</h1></div><button id="sound" class="sound" type="button" aria-label="Mute sound" aria-pressed="false"><span id="sound-icon" aria-hidden="true">◖))</span><span id="sound-label">Sound on</span></button></header>
+  <section class="appliance" aria-label="Pretend microwave">
+    <div class="top-strip"><span>MICROWAVE</span><span class="model">DIGITAL • 700</span></div>
+    <div class="cavity-frame">
+      <button type="button" id="door" class="door" aria-label="Open microwave door" aria-expanded="false">
+        <span class="window"><span class="interior"><span class="lamp"></span><span class="rear-wall"></span><span class="tray"><span class="turntable"><span class="bowl"><span class="food"><i></i><i></i><i></i><i></i><i></i></span></span></span></span></span><span class="mesh"></span><span class="glass-glint"></span></span>
+        <span class="handle"><span></span></span>
+        <span class="door-caption">PUSH TO OPEN</span>
+      </button>
+      <div class="door-open-guide" aria-hidden="true">DOOR OPEN</div>
+    </div>
+    <div class="display-panel">
+      <div class="display" role="status" aria-live="polite" aria-atomic="true">
+        <div id="digits" class="digits">0:00</div>
+        <div class="indicators"><span id="status-dot"></span><span id="status">READY</span></div>
+      </div>
+      <div class="display-side"><span>TIME</span><span id="progress" class="progress"><i></i></span></div>
+    </div>
+    <div class="controls" aria-label="Microwave controls">
+      <div class="quick">
+        <button type="button" data-add="10"><strong>+10</strong><small>SEC</small></button>
+        <button type="button" data-add="30"><strong>+30</strong><small>SEC</small></button>
+        <button type="button" data-add="60"><strong>+1</strong><small>MIN</small></button>
+        <button type="button" data-add="-10" class="minus"><strong>−10</strong><small>SEC</small></button>
+      </div>
+      <div class="actions">
+        <button type="button" id="stop" class="stop"><span class="symbol">■</span><span>STOP / CLEAR</span></button>
+        <button type="button" id="start" class="start"><span class="symbol" id="start-symbol">▶</span><span id="start-label">START</span></button>
+      </div>
+      <button id="door-release" class="release" type="button"><span class="release-icon">▭</span><span id="door-label">OPEN DOOR</span></button>
+    </div>
+  </section>
+  <footer>Just for play. No real heat.<span>✧</span></footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
