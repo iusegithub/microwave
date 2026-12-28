@@ -1,4 +1,4 @@
-import { initialState, adjust, toggleDoor, startPause, stop, tick, formatTime } from './model.js?v=5';
+import { initialState, adjust, toggleDoor, startPause, stop, tick, formatTime } from './model.js?v=6';
 const app = document.querySelector('.appliance');
 const el = id => document.getElementById(id);
 let state = initialState();
@@ -52,6 +52,35 @@ function updateMotor(){
   motor={sources,gain};
 }
 function beep() { if(muted) return; unlockAudio(); if(audio) tone(820,audio.currentTime,.075,.028); }
+// Brief original mechanical transients, not electronic tones.
+function latchImpact(at, duration, frequency, level, weight) {
+  const count=Math.ceil(audio.sampleRate*duration), buffer=audio.createBuffer(1,count,audio.sampleRate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<count;i++) {
+    const t=i/audio.sampleRate, envelope=Math.min(1,t/.0015)*Math.exp(-t/(duration*.19));
+    const noise=Math.random()*2-1;
+    const resonance=Math.sin(2*Math.PI*frequency*t)*Math.exp(-t/(duration*.15));
+    samples[i]=envelope*(noise*(1-weight)+resonance*weight);
+  }
+  const source=audio.createBufferSource(), filter=audio.createBiquadFilter(), volume=audio.createGain();
+  source.buffer=buffer; filter.type='lowpass'; filter.frequency.value=2900; filter.Q.value=.5;
+  volume.gain.value=level;
+  source.connect(filter); filter.connect(volume); volume.connect(audio.destination); source.start(at);
+}
+function doorSound(opening) {
+  if(muted)return; unlockAudio(); if(!audio)return;
+  const now=audio.currentTime;
+  if(opening) {
+    // Spring latch releasing, then a small plastic mechanical tick.
+    latchImpact(now,.055,760,.25,.15);
+    latchImpact(now+.035,.065,390,.16,.25);
+  } else {
+    // Door meeting the cabinet, followed by its two latch catches.
+    latchImpact(now,.095,160,.42,.65);
+    latchImpact(now+.024,.055,650,.23,.18);
+    latchImpact(now+.052,.045,890,.14,.15);
+  }
+}
 function ding() { if(muted || !audio) return; const now=audio.currentTime; tone(1050,now,.35,.045); tone(1575,now+.04,.27,.018); tone(1050,now+.43,.33,.035); }
 const segmentPatterns = ['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
 function renderDigits(){
@@ -103,7 +132,7 @@ function syncTimer() {
     render();
   },120);
 }
-function doorToggle(){beep();state=toggleDoor(state);syncTimer();render();}
+function doorToggle(){state=toggleDoor(state);syncTimer();render();doorSound(state.doorOpen);}
 el('door').addEventListener('click',doorToggle);
 el('door-release').addEventListener('click',doorToggle);
 document.querySelectorAll('[data-add]').forEach(button=>button.addEventListener('click',()=>{beep();state=adjust(state,Number(button.dataset.add));render();}));
